@@ -4,15 +4,15 @@ A small Windows desktop application for downloading video and audio as MP4 or MP
 
 Currently supports public YouTube video links and Shorts. The application name is **LinkDrop**.
 
-## Готовая версия для Windows
+## Windows application
 
-1. Распакуй **весь** архив `LinkDrop-Windows.zip` в обычную папку, например на рабочем столе.
-2. Открой `LinkDrop.exe`. Папку `_internal` оставь рядом: она нужна приложению.
-3. При первом запуске нажми **«Подготовить приложение»**. Компоненты загрузятся с официальных GitHub-страниц yt-dlp, Deno и FFmpeg. Нужен интернет и свободное место для нескольких сотен МБ.
-4. Вставь ссылку YouTube, выбери **Видео · MP4** или **Аудио · MP3** и папку.
-5. Нажми **«Скачать»**. Когда появится «Готово! Файл сохранён», открой папку.
+1. Extract the **entire** `LinkDrop-Windows.zip` archive into a regular folder, such as a folder on your desktop.
+2. Open `LinkDrop.exe`. Keep the `_internal` folder next to it: the application needs it to run.
+3. On first launch, click the large green preparation button. This downloads yt-dlp, Deno and FFmpeg from their official GitHub releases. An internet connection and several hundred MB of free space are required.
+4. Paste a supported video link, choose **MP4** for video or **MP3** for audio, and select an output folder.
+5. Start the download with the green button. Once the application confirms that the file has been saved, use the bottom-left button to open the output folder.
 
-Python устанавливать не нужно. Подготовка компонентов обычно требуется один раз. Кнопка **«Обновить»** повторно загружает актуальные компоненты. Если загрузка не удалась, открой **«Журнал»**: там есть причина.
+Python does not need to be installed. Component setup is normally required only once. The update control downloads the latest components again. If a download fails, open the session log using the bottom-right button to see the details.
 
 ## Features
 
@@ -32,7 +32,7 @@ Windows 10/11 x64, Python 3.11+ with Tkinter. Runtime Python packages are not re
 python main.py
 ```
 
-Click **«Подготовить приложение»** on first launch, or download the tools from the command line:
+Use the preparation button on first launch, or download the tools from the command line:
 
 ```powershell
 python scripts/fetch_tools.py
