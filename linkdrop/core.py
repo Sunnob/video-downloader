@@ -6,17 +6,27 @@ import re
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
+from .i18n import translate
+
 VIDEO_ID = re.compile(r"^[A-Za-z0-9_-]{11}$")
 HOSTS = {"youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com"}
 QUALITIES = {"720p": 720, "1080p": 1080, "1440p": 1440, "2160p": 2160}
 
 
+class ValidationError(ValueError):
+    """A validation failure whose message can be translated by the UI."""
+
+    def __init__(self, message_key: str):
+        self.message_key = message_key
+        super().__init__(translate("en", message_key))
+
+
 def normalize_url(value: str) -> str:
     value = value.strip()
     if not value:
-        raise ValueError("Вставь ссылку на видео YouTube.")
+        raise ValidationError("empty_url")
     if len(value) > 4096 or any(ord(c) < 32 for c in value):
-        raise ValueError("Эта ссылка выглядит некорректно.")
+        raise ValidationError("bad_url")
     if "://" not in value:
         value = "https://" + value
     try:
@@ -38,7 +48,7 @@ def normalize_url(value: str) -> str:
         if not VIDEO_ID.fullmatch(video_id):
             raise ValueError()
     except (ValueError, UnicodeError):
-        raise ValueError("Нужна ссылка на одно видео YouTube, Shorts или youtu.be.") from None
+        raise ValidationError("unsupported_url") from None
     return "https://www.youtube.com/watch?v=" + video_id
 
 
@@ -46,7 +56,7 @@ def make_command(tools: Path, url: str, folder: Path, mode: str, quality: str) -
     """Use an argument list, never a shell or interpolated command string."""
     url = normalize_url(url)
     if mode not in {"video", "audio"} or quality not in QUALITIES:
-        raise ValueError("Неизвестный формат или качество.")
+        raise ValidationError("invalid_format")
     command = [
         str(tools / "yt-dlp.exe"), "--ignore-config", "--no-playlist",
         "--no-simulate", "--no-colors", "--newline", "--progress",
@@ -100,16 +110,20 @@ def parse_json_event(line: str, prefix: str) -> str | None:
         return None
 
 
-def friendly_error(message: str) -> str:
+def friendly_error_key(message: str) -> str:
     text = message.lower()
     if any(s in text for s in ("sign in", "not a bot", "cookies", "po token", "403", "challenge")):
-        return "YouTube ограничил загрузку. Попробуй другое доступное видео или обнови компоненты."
+        return "error_restricted"
     if any(s in text for s in ("private video", "unavailable", "removed", "members-only", "age-restricted")):
-        return "Видео недоступно, удалено или требует входа. Такие видео эта версия не скачивает."
+        return "error_unavailable"
     if "requested format is not available" in text:
-        return "Этот формат недоступен. Попробуй другое качество или режим MP3."
+        return "error_format"
     if any(s in text for s in ("timed out", "name resolution", "connection", "network", "certificate")):
-        return "Не удалось подключиться. Проверь интернет и попробуй ещё раз."
+        return "error_network"
     if any(s in text for s in ("permission denied", "access is denied", "no space", "disk full")):
-        return "Не удалось сохранить файл. Проверь свободное место и доступ к выбранной папке."
-    return "Загрузка не завершена. Подробности можно посмотреть в журнале."
+        return "error_folder"
+    return "error_generic"
+
+
+def friendly_error(message: str, language: str = "en") -> str:
+    return translate(language, friendly_error_key(message))

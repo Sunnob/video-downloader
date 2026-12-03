@@ -79,8 +79,8 @@ class ProgressTests(unittest.TestCase):
         self.assertIsNone(parse_json_event("FILE:{oops", "FILE:"))
 
     def test_network_and_auth_errors_are_actionable(self):
-        self.assertIn("интернет", friendly_error("connection timed out"))
-        self.assertIn("ограничил", friendly_error("Sign in to confirm you're not a bot"))
+        self.assertIn("интернет", friendly_error("connection timed out", "ru"))
+        self.assertIn("ограничил", friendly_error("Sign in to confirm you're not a bot", "ru"))
 
 
 if __name__ == "__main__":

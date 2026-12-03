@@ -31,7 +31,7 @@ class SetupTests(unittest.TestCase):
             return Response(json.dumps(release).encode() if "/releases/latest" in url else zipped)
         with tempfile.TemporaryDirectory() as folder, patch("linkdrop.setup_tools.RELEASES", (("test/repo", lambda n: n == "test.zip", ("tool.exe",)),)), patch("linkdrop.setup_tools.request", fake_request):
             destination = Path(folder) / "tools"
-            install_tools(destination, threading.Event(), lambda _: None)
+            install_tools(destination, threading.Event(), lambda *args, **kwargs: None)
             self.assertEqual((destination / "tool.exe").read_bytes(), exe)
             self.assertFalse((Path(folder) / "unwanted.txt").exists())
             self.assertEqual(json.loads((destination / "versions.json").read_text())[0]["version"], "test")
@@ -44,7 +44,7 @@ class SetupTests(unittest.TestCase):
             destination = Path(folder)
             (destination / "tool.exe").write_bytes(b"old")
             with self.assertRaises(RuntimeError):
-                install_tools(destination, threading.Event(), lambda _: None)
+                install_tools(destination, threading.Event(), lambda *args, **kwargs: None)
             self.assertEqual((destination / "tool.exe").read_bytes(), b"old")
             self.assertEqual([p.name for p in destination.iterdir()], ["tool.exe"])
 
@@ -53,7 +53,7 @@ class SetupTests(unittest.TestCase):
         stop.set()
         with tempfile.TemporaryDirectory() as folder, patch("linkdrop.setup_tools.request") as network:
             with self.assertRaises(SetupCancelled):
-                install_tools(Path(folder), stop, lambda _: None)
+                install_tools(Path(folder), stop, lambda *args, **kwargs: None)
             network.assert_not_called()
 
 

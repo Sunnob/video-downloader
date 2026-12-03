@@ -9,3 +9,5 @@ jobs:
         with:
           python-version: '3.13'
       - run: python -m unittest discover -s tests -v
+        env:
+          LINKDROP_UI_TEST: '1'

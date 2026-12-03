@@ -12,6 +12,8 @@ import zipfile
 from pathlib import Path
 from typing import Callable
 
+from .i18n import translate
+
 RELEASES = (
     ("yt-dlp/yt-dlp", lambda name: name == "yt-dlp.exe", ("yt-dlp.exe",)),
     ("denoland/deno", lambda name: name == "deno-x86_64-pc-windows-msvc.zip", ("deno.exe",)),
@@ -27,7 +29,7 @@ def request(url: str):
     return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "LinkDrop/0.1"}), timeout=30)
 
 
-def install_tools(destination: Path, cancelled: threading.Event, notify: Callable[[str], None]):
+def install_tools(destination: Path, cancelled: threading.Event, notify: Callable[..., None]):
     destination.mkdir(parents=True, exist_ok=True)
     records = []
     with tempfile.TemporaryDirectory(prefix=".setup-", dir=destination) as temporary:
@@ -37,12 +39,12 @@ def install_tools(destination: Path, cancelled: threading.Event, notify: Callabl
         for repository, matches, filenames in RELEASES:
             if cancelled.is_set():
                 raise SetupCancelled()
-            notify("Проверяем " + repository + "…")
+            notify("setup_checking", repository=repository)
             with request("https://api.github.com/repos/" + repository + "/releases/latest") as response:
                 release = json.load(response)
             asset = next((item for item in release.get("assets", []) if matches(item["name"])), None)
             if not asset:
-                raise RuntimeError("Не найден компонент: " + repository)
+                raise RuntimeError(translate("en", "setup_no_asset", repository=repository))
             archive = temporary / asset["name"]
             digest = hashlib.sha256()
             downloaded = 0
@@ -60,10 +62,10 @@ def install_tools(destination: Path, cancelled: threading.Event, notify: Callabl
                     size = f"{downloaded / 1048576:.0f}"
                     if total:
                         size += f" / {total / 1048576:.0f}"
-                    notify(f"{repository} · {size} МБ")
+                    notify("setup_size", repository=repository, size=size)
             expected = asset.get("digest") or ""
             if expected.startswith("sha256:") and digest.hexdigest() != expected[7:]:
-                raise RuntimeError("Не совпала контрольная сумма: " + asset["name"])
+                raise RuntimeError(translate("en", "setup_checksum", asset=asset["name"]))
             if archive.suffix == ".exe":
                 shutil.copyfile(archive, stage / filenames[0])
             else:
@@ -71,7 +73,7 @@ def install_tools(destination: Path, cancelled: threading.Event, notify: Callabl
                     for filename in filenames:
                         member = next((n for n in source.namelist() if Path(n).name == filename), None)
                         if member is None:
-                            raise RuntimeError("В архиве отсутствует " + filename)
+                            raise RuntimeError(translate("en", "setup_missing_file", filename=filename))
                         with source.open(member) as original, (stage / filename).open("wb") as output:
                             shutil.copyfileobj(original, output)
             records.append({"repository": repository, "version": release["tag_name"],
@@ -79,7 +81,7 @@ def install_tools(destination: Path, cancelled: threading.Event, notify: Callabl
                             "sha256": digest.hexdigest()})
         if cancelled.is_set():
             raise SetupCancelled()
-        notify("Сохраняем компоненты…")
+        notify("setup_saving")
         for file in stage.iterdir():
             os.replace(file, destination / file.name)
         (destination / "versions.json").write_text(json.dumps(records, indent=2), encoding="utf-8")
