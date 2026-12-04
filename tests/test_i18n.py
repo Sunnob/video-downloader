@@ -19,7 +19,7 @@ class TranslationTests(unittest.TestCase):
                     self.assertTrue(text)
 
     def test_invalid_saved_language_falls_back_to_english(self):
-        for value in (None, "", "de", [], {}, 1):
+        for value in (None, "", "unknown", [], {}, 1):
             self.assertEqual(normalize_language(value), "en")
         self.assertEqual(normalize_language("ru"), "ru")
 

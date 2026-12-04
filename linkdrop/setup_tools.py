@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Callable
 
 from .i18n import translate
+from . import __version__
 
 RELEASES = (
     ("yt-dlp/yt-dlp", lambda name: name == "yt-dlp.exe", ("yt-dlp.exe",)),
@@ -26,7 +27,7 @@ class SetupCancelled(Exception):
 
 
 def request(url: str):
-    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "LinkDrop/0.1"}), timeout=30)
+    return urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "LinkDrop/" + __version__}), timeout=30)
 
 
 def install_tools(destination: Path, cancelled: threading.Event, notify: Callable[..., None]):

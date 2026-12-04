@@ -36,7 +36,9 @@ class CommandTests(unittest.TestCase):
 
     def test_video_quality_and_complete_audio_video_selection(self):
         command = self.command(quality="720p")
-        self.assertIn("bv[ext=mp4][height<=720]+ba[ext=m4a]/b[ext=mp4][height<=720]", command)
+        self.assertIn("bv*+ba/b", command)
+        self.assertIn("res:720,vcodec:h264,acodec:aac", command)
+        self.assertIn("--format-sort-force", command)
         self.assertEqual(command[-2], "--")
         self.assertIn("--ignore-config", command)
         self.assertIn("--no-overwrites", command)

@@ -1,6 +1,6 @@
 """Application text. Message keys are shared by both supported languages."""
 
-LANGUAGES = {"en": "English", "ru": "Русский"}
+LANGUAGES = {"en": "English", "ru": "Русский", "es": "Español", "fr": "Français", "de": "Deutsch"}
 
 MESSAGES = {
     "en": {
@@ -138,6 +138,106 @@ MESSAGES = {
         "setup_missing_file": "В архиве отсутствует {filename}",
     },
 }
+
+
+# Version 0.3 messages and replacements.
+MESSAGES["en"].update({
+    "tagline": "Video. Audio. Your rules.",
+    "section_link": "VIDEO LINK",
+    "section_format": "DOWNLOAD OPTIONS",
+    "section_folder": "SAVE TO",
+    "empty_url": "Paste a YouTube, Instagram or TikTok video link.",
+    "unsupported_url": "Use a YouTube video, Instagram Reel/post, or TikTok video/share link.",
+    "error_restricted": "This site restricted access. Try another public link or update the components.",
+    "error_unavailable": "This post is unavailable, removed or requires sign-in. Private and login-only posts are not supported.",
+    "connecting_help": "Connecting to the video source. This may take a few seconds.",
+    "link_examples": "YouTube  ·  Instagram Reels  ·  TikTok",
+    "page_download": "Download",
+    "page_convert": "Phone-ready file",
+    "page_title_download": "SAVE THE MOMENT.",
+    "page_subtitle_download": "Drop a link. Pick your quality. Keep it.",
+    "page_title_convert": "MAKE IT PLAY.",
+    "page_subtitle_convert": "Turn an existing video into a phone-friendly MP4. Keep the original.",
+    "side_caption": "YOUR MEDIA. YOUR CITY.",
+    "side_public": "Public video links",
+    "inspect": "Check video",
+    "inspecting": "●  Checking the video…",
+    "inspect_help": "Finding the title and available video qualities.",
+    "inspected": "●  Video checked",
+    "inspect_failed": "●  Could not check this link",
+    "quality": "Quality",
+    "quality_best": "Best available",
+    "quality_help": "Check the video to load its available qualities.",
+    "phone": "Phone-compatible MP4",
+    "phone_hint": "H.264 + AAC · takes longer, works with more phones.",
+    "metadata_summary": "{source}  ·  {duration}  ·  {count} quality options",
+    "pick_file": "Choose a video file",
+    "file_hint": "MP4, MOV, MKV, WebM and other video files.",
+    "file_required": "Choose a video file first.",
+    "convert": "Create compatible MP4",
+    "conversion_start": "●  Making a phone-compatible MP4…",
+    "conversion_help": "Re-encoding video as H.264 and audio as AAC. The original stays untouched.",
+    "conversion_percent": "{percent:.0f}% converted",
+    "conversion_failed": "The conversion failed. The original file is still available. Open Log for details.",
+    "error_no_video": "No playable video was found in this link or file.",
+    "cancelled_help": "Operation cancelled. Original files are kept; partial downloads may remain.",
+    "ready_help": "Paste a public video link, or make an existing file phone-ready.",
+    "audio_hint": "MP3 · 192 kbps. Quality depends on the original audio.",
+    "video_hint": "The selected quality uses the short edge, including vertical videos.",
+    "choose_video": "Choose a video to convert",
+    "media_source": "{source} detected",
+    "unsupported_file": "This file is missing or cannot be read. Choose another video.",
+})
+MESSAGES["ru"].update({
+    "tagline": "Видео. Музыка. Твои правила.",
+    "section_link": "ССЫЛКА НА ВИДЕО",
+    "section_format": "ПАРАМЕТРЫ ЗАГРУЗКИ",
+    "section_folder": "СОХРАНИТЬ В",
+    "empty_url": "Вставь ссылку на видео YouTube, Instagram или TikTok.",
+    "unsupported_url": "Нужна ссылка на видео YouTube, Reel/публикацию Instagram или видео/короткую ссылку TikTok.",
+    "error_restricted": "Сайт ограничил доступ. Попробуй другую открытую ссылку или обнови компоненты.",
+    "error_unavailable": "Публикация недоступна, удалена или требует входа. Закрытые публикации не поддерживаются.",
+    "connecting_help": "Подключаемся к источнику видео. Это может занять несколько секунд.",
+    "link_examples": "YouTube  ·  Instagram Reels  ·  TikTok",
+    "page_download": "Скачать",
+    "page_convert": "Видео для телефона",
+    "page_title_download": "СОХРАНИ МОМЕНТ.",
+    "page_subtitle_download": "Вставь ссылку. Выбери качество. Сохрани.",
+    "page_title_convert": "ЧТОБЫ ОТКРЫВАЛОСЬ.",
+    "page_subtitle_convert": "Сделай скачанное видео совместимым с телефоном. Оригинал останется.",
+    "side_caption": "ТВОИ МЕДИА. ТВОЙ ГОРОД.",
+    "side_public": "Открытые видео по ссылке",
+    "inspect": "Проверить видео",
+    "inspecting": "●  Проверяем видео…",
+    "inspect_help": "Получаем название и доступные варианты качества.",
+    "inspected": "●  Видео проверено",
+    "inspect_failed": "●  Не удалось проверить ссылку",
+    "quality": "Качество",
+    "quality_best": "Лучшее доступное",
+    "quality_help": "Проверь видео, чтобы увидеть доступное качество.",
+    "phone": "MP4 для телефона",
+    "phone_hint": "H.264 + AAC · дольше, но подходит большему числу телефонов.",
+    "metadata_summary": "{source}  ·  {duration}  ·  вариантов качества: {count}",
+    "pick_file": "Выбрать видеофайл",
+    "file_hint": "MP4, MOV, MKV, WebM и другие видеофайлы.",
+    "file_required": "Сначала выбери видеофайл.",
+    "convert": "Сделать совместимый MP4",
+    "conversion_start": "●  Подготавливаем MP4 для телефона…",
+    "conversion_help": "Преобразуем видео в H.264, а звук в AAC. Оригинал останется.",
+    "conversion_percent": "{percent:.0f}% готово",
+    "conversion_failed": "Преобразование не удалось. Исходный файл сохранён. Подробности — в журнале.",
+    "error_no_video": "В этой ссылке или файле не найдено доступное видео.",
+    "cancelled_help": "Операция отменена. Оригиналы сохранены; незавершённые загрузки могут остаться.",
+    "ready_help": "Вставь открытую ссылку или подготовь скачанное видео для телефона.",
+    "audio_hint": "MP3 · 192 кбит/с. Качество зависит от исходного аудио.",
+    "video_hint": "Качество указано по короткой стороне, в том числе для вертикальных видео.",
+    "choose_video": "Выбери видео для преобразования",
+    "media_source": "Источник: {source}",
+    "unsupported_file": "Файл отсутствует или недоступен. Выбери другое видео.",
+})
+
+from .locales import EXTRA_MESSAGES
+MESSAGES.update(EXTRA_MESSAGES)
 
 
 def normalize_language(value: object) -> str:

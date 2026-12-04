@@ -17,6 +17,7 @@ class AppTests(unittest.TestCase):
         self.env = patch.dict(os.environ, {"LINKDROP_DATA_DIR": self.temp.name, "LINKDROP_DOWNLOAD_DIR": self.temp.name})
         self.env.start()
         self.app = LinkDrop()
+        self.app.phone.set(False)  # Protocol fixtures below are not actual media files.
         self.app.withdraw()
         self.app.update()
 
@@ -164,6 +165,80 @@ class AppTests(unittest.TestCase):
         self.switch_language("ru")
         self.assertEqual(self.app.log_window.title(), self.app.t("log_title"))
         self.assertEqual(self.app.log_text.get("1.0", "end-1c"), self.app.t("log_empty"))
+
+
+
+    def test_inspection_populates_real_qualities_and_survives_language_switch(self):
+        info = {"title": "Fixture video", "duration": 12, "formats": [
+            {"vcodec": "h264", "width": 1080, "height": 1920},
+            {"vcodec": "h264", "width": 720, "height": 1280}]}
+        self.app.url.set("https://www.tiktok.com/@demo/video/1234567890123456789")
+        with patch.object(self.app, "check_components", return_value=True), patch.object(
+                self.app.runner, "capture", return_value=json.dumps(info)):
+            self.app.inspect_link()
+        self.pump_until(lambda: not self.app.busy)
+        self.assertEqual(self.app.quality_values, ["best", "1080p", "720p"])
+        self.app.quality_display.set("720p")
+        self.app.quality_selected()
+        self.switch_language("es")
+        self.assertEqual(self.app.quality.get(), "720p")
+        self.assertEqual(self.app.quality_display.get(), "720p")
+        self.assertEqual(self.app.media_title.cget("text"), "Fixture video")
+        self.app.url.set("https://www.instagram.com/reel/ABCde123456/")
+        self.assertEqual(self.app.quality_values, ["best"])
+        self.assertEqual(self.app.quality.get(), "best")
+
+    def test_local_file_conversion_reports_saved_copy(self):
+        source = Path(self.temp.name) / "original.mkv"
+        source.write_bytes(b"original")
+        output = Path(self.temp.name) / "original [phone].mp4"
+        output.write_bytes(b"converted")
+        self.app.show_page("convert")
+        self.app.selected_file.set(str(source))
+        with patch.object(self.app, "check_components", return_value=True), patch(
+                "linkdrop.app.phone_convert", return_value=output):
+            self.app.start_conversion()
+        self.pump_until(lambda: not self.app.busy)
+        self.assertEqual(self.app.last_file, output)
+        self.assertEqual(source.read_bytes(), b"original")
+        self.assertIn("File saved", self.app.status.cget("text"))
+
+    def test_conversion_requires_a_file(self):
+        self.app.show_page("convert")
+        self.app.start_conversion()
+        self.assertFalse(self.app.busy)
+        self.assertEqual(self.app.status.cget("text"), self.app.t("file_required"))
+
+    def test_every_language_switches_without_losing_page_or_inputs(self):
+        from linkdrop.i18n import LANGUAGES
+        self.app.url.set("https://youtu.be/BaW_jenozKc")
+        self.app.phone.set(True)
+        self.app.show_page("convert")
+        for code in LANGUAGES:
+            self.switch_language(code)
+            self.assertEqual(self.app.page, "convert")
+            self.assertEqual(self.app.page_heading.cget("text"), self.app.t("page_title_convert"))
+            self.assertEqual(self.app.phone_check.cget("text"), self.app.t("phone"))
+            self.assertEqual(self.app.language, code)
+            self.assertTrue(self.app.phone.get())
+            self.assertEqual(self.app.url.get(), "https://youtu.be/BaW_jenozKc")
+
+    def test_controls_fit_the_minimum_window_in_every_language(self):
+        from linkdrop.i18n import LANGUAGES
+        self.app.geometry("1040x820")
+        self.app.deiconify()
+        for code in LANGUAGES:
+            self.switch_language(code)
+            for page in ("download", "convert"):
+                self.app.show_page(page)
+                self.app.update_idletasks()
+                for widget in (self.app.page_heading, self.app.download_button, self.app.update_button,
+                               self.app.log_button, self.app.language_control, self.app.detail):
+                    with self.subTest(language=code, page=page, widget=str(widget)):
+                        self.assertTrue(widget.winfo_ismapped())
+                        self.assertLessEqual(widget.winfo_rooty() + widget.winfo_height(),
+                                             self.app.winfo_rooty() + self.app.winfo_height())
+                self.assertLessEqual(self.app.page_heading.winfo_reqwidth(), self.app.page_heading.winfo_width())
 
 
 if __name__ == "__main__":
