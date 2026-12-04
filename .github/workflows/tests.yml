@@ -11,3 +11,22 @@ jobs:
       - run: python -m unittest discover -s tests -v
         env:
           LINKDROP_UI_TEST: '1'
+  windows-app:
+    needs: unit
+    runs-on: windows-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Build the portable Windows app
+        shell: pwsh
+        run: .\build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LinkDrop-Windows
+          path: dist/LinkDrop/
+          if-no-files-found: error
+          retention-days: 90

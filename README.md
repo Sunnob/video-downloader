@@ -8,6 +8,8 @@ The original sunset, palm silhouettes and neon cards are drawn locally with Tkin
 
 ## Windows application
 
+Ready-to-run Windows builds are available from the latest successful [GitHub Actions run](https://github.com/Sunnob/video-downloader/actions). Open the run and download its **LinkDrop-Windows** artifact (GitHub sign-in is required). Extract the complete ZIP; its `LinkDrop.exe` and `_internal` folder must stay together.
+
 1. Extract the **entire** `LinkDrop-Windows-v0.3.0.zip` archive into a regular folder, such as a folder on your desktop.
 2. Open `LinkDrop.exe`. Keep the `_internal` folder next to it: the application needs it to run.
 3. On first launch, click **Prepare app**. This downloads yt-dlp, Deno and FFmpeg from their official GitHub releases. An internet connection and several hundred MB of free space are required.
